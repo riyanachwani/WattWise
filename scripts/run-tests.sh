@@ -7,7 +7,7 @@ CP="lib/mysql-connector-j-8.0.33.jar:lib/AbsoluteLayout-RELEASE210.jar:lib/junit
 rm -rf build/test-run
 mkdir -p build/test-run/classes build/test-run/test-classes
 javac -nowarn -d build/test-run/classes -cp "$CP" src/*.java
-cp -r src/illustrations build/test-run/classes/
+cp -r src/illustrations src/fonts build/test-run/classes/
 javac -nowarn -d build/test-run/test-classes -cp "$CP:build/test-run/classes" test/*.java
 TESTS=$(cd test && ls *Test.java | sed 's/\.java$//')
 java -Djava.awt.headless=true -cp "$CP:build/test-run/classes:build/test-run/test-classes" org.junit.runner.JUnitCore $TESTS
