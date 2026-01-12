@@ -1,1 +1,17 @@
+# Build output
 /build/
+/dist/
+*.class
+
+# NetBeans per-machine settings
+/nbproject/private/
+
+# Local database settings (copy db.properties.example)
+db.properties
+
+# Libraries are downloaded locally, see lib/README.md
+/lib/*.jar
+
+# OS files
+.DS_Store
+Thumbs.db
