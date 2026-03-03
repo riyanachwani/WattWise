@@ -82,4 +82,15 @@ public class ValidationTest {
         assertNull(Validation.firstError(null, null));
         assertEquals("a", Validation.firstError(null, "a", "b"));
     }
+
+    @Test
+    public void wattsMustBeAPositiveNumberWithinRange() {
+        assertNull(Validation.watts("75"));
+        assertNull(Validation.watts(" 1500.5 "));
+        assertNotNull(Validation.watts(""));
+        assertNotNull(Validation.watts("abc"));
+        assertNotNull(Validation.watts("0"));
+        assertNotNull(Validation.watts("-10"));
+        assertNotNull(Validation.watts("50001"));
+    }
 }

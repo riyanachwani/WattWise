@@ -11,6 +11,7 @@ public final class Validation {
     public static final int MAX_EMAIL_LENGTH = 150;
     public static final double MAX_DAILY_HOURS = 24.0;
     public static final double MAX_UNITS = 100_000.0;
+    public static final double MAX_WATTS = 50_000.0;
 
     private static final Pattern EMAIL = Pattern.compile(
             "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
@@ -83,6 +84,18 @@ public final class Validation {
         }
         if (hours <= 0 || hours > MAX_DAILY_HOURS) {
             return "Usage must be more than 0 and at most 24 hours a day.";
+        }
+        return null;
+    }
+
+    /** An appliance's power rating in watts: a number above 0 and up to 50,000. */
+    public static String watts(String value) {
+        Double watts = parseNumber(value);
+        if (watts == null) {
+            return "Please enter the appliance's power in watts, like 75.";
+        }
+        if (watts <= 0 || watts > MAX_WATTS) {
+            return "Power must be more than 0 and at most 50000 watts.";
         }
         return null;
     }
