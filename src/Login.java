@@ -1,7 +1,5 @@
 
-import java.sql.*;
-import java.util.Arrays;
-import javax.swing.JOptionPane;
+import java.sql.SQLException;
 
 public class Login extends javax.swing.JFrame {
 
@@ -10,6 +8,7 @@ public class Login extends javax.swing.JFrame {
      */
     public Login() {
         initComponents();
+        getRootPane().setDefaultButton(jButton2);
     }
 
     /**
@@ -131,41 +130,35 @@ public class Login extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        String e = email.getText().trim();
+        String p = new String(pswd.getPassword());
 
-        String e = email.getText().toString();
-        char[] p1 = pswd.getPassword();
-        String p = new String(p1);
-
-        if (e.isEmpty() || p.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Enter all the field correctly correctly");
-        } else {
-            try {
-                Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/WattWise", "root", "riya");
-                Statement stmt = con.createStatement();
-                ResultSet rs = stmt.executeQuery("Select name,email,password from signup where email='" + e + "'and password='" + p + "';");
-
-                if (rs.next()) {
-                    JOptionPane.showMessageDialog(this, "Logged in successfully");
-                    // Get the name from the ResultSet if it's available in the database
-                    String name = rs.getString("name");
-                    CheckPower obj = new CheckPower();
-                    System.out.println(name);
-                    obj.setVisible(true);
-                    dispose();
-
-                } else {
-                    JOptionPane.showMessageDialog(this, "Email or password entered is incorrect.");
-                }
-            } catch (SQLException error) {
-                System.out.println(error.getMessage());
+        if (Validation.isBlank(e) || p.isEmpty()) {
+            Dialogs.warn(this, "Please enter your email and password.");
+            return;
+        }
+        String error = Validation.email(e);
+        if (error != null) {
+            Dialogs.warn(this, error);
+            return;
+        }
+        try {
+            UserDao.User user = new UserDao().authenticate(e, p);
+            if (user == null) {
+                pswd.setText("");
+                Dialogs.warn(this, "The email or password is incorrect.");
+                return;
             }
+            Session.start(user.email(), user.name());
+            Dialogs.info(this, "Welcome back, " + user.name() + "!");
+            Navigation.go(this, new CheckPower());
+        } catch (SQLException error1) {
+            Dialogs.databaseError(this, "log you in", error1);
         }
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        Signup obj = new Signup();
-        obj.setVisible(true);
-        dispose();
+        Navigation.go(this, new Signup());
     }//GEN-LAST:event_jButton3ActionPerformed
 
     /**
