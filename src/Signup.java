@@ -1,7 +1,5 @@
 
-import java.sql.*;
-import java.util.Arrays;
-import javax.swing.JOptionPane;
+import java.sql.SQLException;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -166,48 +164,35 @@ public class Signup extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        Login obj = new Login();
-        obj.setVisible(true);
-        dispose();
+        Navigation.go(this, new Login());
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        String n = name.getText().toString();
-        String e = email.getText().toString();
-        char[] p1 = pswd.getPassword();
-        char[] cp1 = confirm.getPassword();
+        String n = name.getText().trim();
+        String e = email.getText().trim();
+        String p = new String(pswd.getPassword());
+        String cp = new String(confirm.getPassword());
 
-        String p = new String(p1);
-        String cp = new String(cp1);
-
-        if (n.isEmpty() || e.isEmpty() || p.isEmpty() || cp.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Enter all the field correctly correctly");
-        } else {
-            if (p.equals(cp)) {
-                try {
-                    Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/WattWise", "root", "riya");
-                    Statement stmt = con.createStatement();
-                    ResultSet rs = stmt.executeQuery("Select email,password from signup where email='" + e + "'");
-
-                    if (rs.next()) {
-                        JOptionPane.showMessageDialog(this, "Such id already exists. Enter a unique id");
-                    } else {
-                        int i = stmt.executeUpdate("Insert into signup(name,email,password) values('" + n + "','" + e + "','" + p + "')");
-                        System.out.println(e + p);
-
-                        if (i > 0) {
-                            JOptionPane.showMessageDialog(this, "Signed up successfully");
-                            Login obj = new Login();// obj created for class Login()
-                            obj.setVisible(true); // Open the Second.java window
-                            dispose(); // Close the Frame1.java window
-                        }
-                    }
-                } catch (SQLException error) {
-                    System.out.println(error.getMessage());
-                }
-            } else {
-                JOptionPane.showMessageDialog(this, "Password and Re-entered password are not same");
+        String error = Validation.firstError(
+                Validation.name(n),
+                Validation.email(e),
+                Validation.password(p),
+                Validation.passwordsMatch(p, cp));
+        if (error != null) {
+            Dialogs.warn(this, error);
+            return;
+        }
+        try {
+            if (!new UserDao().register(n, e, p)) {
+                Dialogs.warn(this, "An account with this email already exists. Please log in instead.");
+                return;
             }
+            Dialogs.info(this, "Your account is ready. Please log in.");
+            Login login = new Login();
+            login.email.setText(UserDao.normalizeEmail(e));
+            Navigation.go(this, login);
+        } catch (SQLException error1) {
+            Dialogs.databaseError(this, "create your account", error1);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
