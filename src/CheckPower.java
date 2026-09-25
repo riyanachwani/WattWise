@@ -1,10 +1,5 @@
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import javax.swing.JOptionPane;
 
 
 /*
@@ -23,6 +18,25 @@ public class CheckPower extends javax.swing.JFrame {
     public CheckPower() {
         initComponents();
         cost.setEditable(false);
+        email1.setEditable(false);
+        getRootPane().setDefaultButton(jButton3);
+        if (Navigation.requireLogin(this)) {
+            email1.setText(Session.email());
+            loadSavedReading();
+        }
+    }
+
+    /** Shows the user's last saved reading, if there is one. */
+    private void loadSavedReading() {
+        try {
+            BillDao.Reading reading = new BillDao().latest(Session.email());
+            if (reading != null) {
+                units.setText(BillCalculator.formatUnits(reading.units()));
+                cost.setText(BillCalculator.formatMoney(reading.totalCost()));
+            }
+        } catch (SQLException e) {
+            Dialogs.databaseError(this, "load your last bill", e);
+        }
     }
 
     /**
@@ -243,38 +257,27 @@ public class CheckPower extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        String e = email1.getText().toString();
-        String u = units.getText().toString();
-
-        int units1 = Integer.parseInt(u);
-        double cost1 = units1 * 6.50;
-        cost.setText("" + cost1);
-        if (e.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Enter all the field correctly correctly");
-        } else if (u.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Click on calculate cost button first");
-        } else {
-            try {
-                Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/WattWise", "root", "riya");
-                Statement stmt = con.createStatement();
-                int i = stmt.executeUpdate("Insert into cost(email,units,total_cost) values('" + e + "','" + units1 + "','" + cost1 + "')");
-                if (i > 0) {
-                    JOptionPane.showMessageDialog(this, "Total Cost calculated");
-                    units.setText("");
-                    email1.setText("");
-
-                }
-            } catch (SQLException error) {
-                System.out.println(error.getMessage());
-            }
-        }        // TODO add your handling code here:
+        String u = units.getText().trim();
+        String error = Validation.units(u);
+        if (error != null) {
+            Dialogs.warn(this, error);
+            units.requestFocusInWindow();
+            return;
+        }
+        double unitsUsed = Validation.parseNumber(u);
+        double total = BillCalculator.costFor(unitsUsed);
+        cost.setText(BillCalculator.formatMoney(total));
+        try {
+            new BillDao().save(Session.email(), unitsUsed, total);
+            Dialogs.info(this, "Your bill for " + BillCalculator.formatUnits(unitsUsed)
+                    + " units is " + BillCalculator.formatMoney(total) + ". It has been saved.");
+        } catch (SQLException error1) {
+            Dialogs.databaseError(this, "save your bill", error1);
+        }
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        AddAppliance obj = new AddAppliance();
-        obj.setVisible(true);
-        dispose();
-        // TODO add your handling code here:
+        Navigation.go(this, new AddAppliance());
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void aboutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_aboutActionPerformed
