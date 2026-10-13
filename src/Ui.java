@@ -27,7 +27,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.JTextArea;
 import javax.swing.border.AbstractBorder;
+import javax.swing.plaf.basic.BasicPasswordFieldUI;
+import javax.swing.plaf.basic.BasicTextAreaUI;
+import javax.swing.plaf.basic.BasicTextFieldUI;
 import javax.swing.text.JTextComponent;
 
 /**
@@ -103,8 +107,98 @@ public final class Ui {
         return panel;
     }
 
-    public static Component gap(int size) {
-        return Box.createRigidArea(new Dimension(size, size));
+    /** Fixed space. Left aligned, so it doesn't push left-aligned neighbours off line. */
+    public static JComponent gap(int size) {
+        Box.Filler filler = new Box.Filler(new Dimension(size, size), new Dimension(size, size), new Dimension(size, size));
+        filler.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return filler;
+    }
+
+    /** Space that grows to fill a column, left aligned. */
+    public static JComponent vglue() {
+        Box.Filler filler = new Box.Filler(new Dimension(0, 0), new Dimension(0, 0), new Dimension(0, Short.MAX_VALUE));
+        filler.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return filler;
+    }
+
+    /** Text that wraps to the width it is given. */
+    public static JTextArea paragraph(String text, Font font, Color color) {
+        JTextArea area = new JTextArea(text) {
+            @Override
+            public Dimension getMaximumSize() {
+                return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+            }
+        };
+        area.setUI(new BasicTextAreaUI());
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setEditable(false);
+        area.setFocusable(false);
+        area.setOpaque(false);
+        area.setHighlighter(null);
+        area.setFont(font);
+        area.setForeground(color);
+        area.setBorder(BorderFactory.createEmptyBorder());
+        area.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return area;
+    }
+
+    /** A borderless vertical scroller whose content always fits the width. */
+    public static javax.swing.JScrollPane scroller(JComponent content) {
+        class Track extends JPanel implements javax.swing.Scrollable {
+            Track() {
+                super(new java.awt.BorderLayout());
+                setOpaque(false);
+                add(content, java.awt.BorderLayout.NORTH);
+            }
+
+            @Override
+            public Dimension getPreferredScrollableViewportSize() {
+                return getPreferredSize();
+            }
+
+            @Override
+            public int getScrollableUnitIncrement(java.awt.Rectangle r, int orientation, int direction) {
+                return 16;
+            }
+
+            @Override
+            public int getScrollableBlockIncrement(java.awt.Rectangle r, int orientation, int direction) {
+                return r.height - 32;
+            }
+
+            @Override
+            public boolean getScrollableTracksViewportWidth() {
+                return true;
+            }
+
+            @Override
+            public boolean getScrollableTracksViewportHeight() {
+                return false;
+            }
+        }
+        javax.swing.JScrollPane scroll = new javax.swing.JScrollPane(new Track());
+        scroll.setUI(new javax.swing.plaf.basic.BasicScrollPaneUI());
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setViewportBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        return scroll;
+    }
+
+    /** A readout with its unit sitting on the bottom line beside it. */
+    public static JPanel withUnit(JComponent readout, String unit, Color unitColor) {
+        JPanel box = clear();
+        box.setLayout(new java.awt.GridBagLayout());
+        java.awt.GridBagConstraints c = new java.awt.GridBagConstraints();
+        c.anchor = java.awt.GridBagConstraints.SOUTHWEST;
+        box.add(readout, c);
+        c.insets = new Insets(0, 12, 0, 0);
+        box.add(label(unit, Fonts.condensedBold(26f), unitColor), c);
+        box.setMaximumSize(box.getPreferredSize());
+        box.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return box;
     }
 
     public static <T extends JComponent> T left(T c) {
@@ -217,6 +311,9 @@ public final class Ui {
 
         @Override
         public Dimension getPreferredSize() {
+            if (isPreferredSizeSet()) {
+                return super.getPreferredSize();
+            }
             FontMetrics fm = getFontMetrics(getFont());
             int padX = kind == Kind.QUIET ? 10 : 22;
             int h = kind == Kind.QUIET ? 30 : 44;
@@ -312,6 +409,11 @@ public final class Ui {
     }
 
     private static <T extends JTextComponent> T underline(T field, boolean dark) {
+        if (field instanceof JPasswordField) {
+            field.setUI(new BasicPasswordFieldUI());
+        } else {
+            field.setUI(new BasicTextFieldUI());
+        }
         field.setOpaque(false);
         field.setFont(Fonts.body(17f));
         field.setForeground(dark ? ON_GRAPHITE : INK);
