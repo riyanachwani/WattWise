@@ -1,0 +1,27 @@
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+
+/**
+ * Starts the WattWise desktop app on the login screen.
+ */
+public final class WattWise {
+
+    private WattWise() {
+    }
+
+    public static void main(String[] args) {
+        try {
+            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            Logger.getLogger(WattWise.class.getName()).log(Level.WARNING, "Could not set the look and feel", ex);
+        }
+        SwingUtilities.invokeLater(() -> Navigation.go(null, new Login()));
+    }
+}
