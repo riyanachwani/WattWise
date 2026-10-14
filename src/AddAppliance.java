@@ -1,11 +1,4 @@
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import javax.swing.JOptionPane;
-
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
@@ -21,6 +14,11 @@ public class AddAppliance extends javax.swing.JFrame {
      */
     public AddAppliance() {
         initComponents();
+        email1.setEditable(false);
+        getRootPane().setDefaultButton(jButton2);
+        if (Navigation.requireLogin(this)) {
+            email1.setText(Session.email());
+        }
     }
 
     /**
@@ -264,49 +262,31 @@ public class AddAppliance extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        String n = name.getText().toString();
-        String e = email1.getText().toString();
-        String u = usage.getText().toString();
-
-        if (n.isEmpty() || e.isEmpty() || u.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Enter all the field correctly correctly");
-        } else {
-            try {
-                Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/WattWise", "root", "riya");
-                Statement stmt = con.createStatement();
-                ResultSet rs = stmt.executeQuery("Select email from signup where email='" + e + "';");
-
-                if (rs.next()) {
-                    int i = stmt.executeUpdate("Insert into powerconsumed(email,name,consumption) values('" + e + "','" + n + "','" + u + "')");
-                    if (i > 0) {
-                        JOptionPane.showMessageDialog(this, "Appliance Added");
-                        name.setText("");
-                        email1.setText("");
-                        usage.setText("");
-
-                    }
-                } else {
-                    JOptionPane.showMessageDialog(this, "Email not found in signup db");
-
-                }
-            } catch (SQLException error) {
-                System.out.println(error.getMessage());
-            }
+        String n = name.getText().trim();
+        String u = usage.getText().trim();
+        String error = Validation.firstError(Validation.applianceName(n), Validation.dailyHours(u));
+        if (error != null) {
+            Dialogs.warn(this, error);
+            return;
+        }
+        double hours = Validation.parseNumber(u);
+        try {
+            new ApplianceDao().add(Session.email(), n, hours);
+            Dialogs.info(this, n + " was added with " + BillCalculator.formatUnits(hours) + " hours a day.");
+            name.setText("");
+            usage.setText("");
+            name.requestFocusInWindow();
+        } catch (SQLException error1) {
+            Dialogs.databaseError(this, "add the appliance", error1);
         }
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        CostOptimizer obj = new CostOptimizer();
-        obj.setVisible(true);
-        dispose();
-        // TODO add your handling code here:
+        Navigation.go(this, new CostOptimizer());
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        DeleteAppliance obj = new DeleteAppliance();
-        obj.setVisible(true);
-        dispose();
-        // TODO add your handling code here:
+        Navigation.go(this, new DeleteAppliance());
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void contact2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_contact2ActionPerformed
