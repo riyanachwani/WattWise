@@ -240,28 +240,19 @@ public class About extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void aboutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_aboutActionPerformed
-        About obj = new About();
-        obj.setVisible(true);
-        dispose();
+        Navigation.go(this, new About());
     }//GEN-LAST:event_aboutActionPerformed
 
     private void contactActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_contactActionPerformed
-        Contact obj = new Contact();
-        obj.setVisible(true);
-        dispose();
-        // TODO add your handling code here:
+        Navigation.go(this, new Contact());
     }//GEN-LAST:event_contactActionPerformed
 
     private void contact1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_contact1ActionPerformed
-        Login obj = new Login();
-        obj.setVisible(true);
-        dispose();
+        Navigation.logout(this);
     }//GEN-LAST:event_contact1ActionPerformed
 
     private void contact2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_contact2ActionPerformed
-        CheckPower obj = new CheckPower();
-        obj.setVisible(true);
-        dispose();        // TODO add your handling code here:
+        Navigation.go(this, new CheckPower());
     }//GEN-LAST:event_contact2ActionPerformed
 
     /**
