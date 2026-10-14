@@ -1,12 +1,4 @@
-
-import java.awt.Color;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import javax.swing.JOptionPane;
-
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
@@ -20,9 +12,45 @@ public class CostOptimizer extends javax.swing.JFrame {
     /**
      * Creates new form CostOptimizer
      */
+    /** The user's saved meter reading, or null if none has been saved. */
+    private BillDao.Reading currentReading;
+
     public CostOptimizer() {
         initComponents();
+        user.setEditable(false);
+        units2.setEditable(false);
+        bill.setEditable(false);
+        lbl.setEditable(false);
+        lbl.setText("Enter the bill you would like to pay and press Optimize.");
+        getRootPane().setDefaultButton(jButton5);
+        if (Navigation.requireLogin(this)) {
+            user.setText(Session.email());
+            loadSavedReading(false);
+        }
+    }
 
+    /**
+     * Loads the latest saved reading into the units and bill fields.
+     *
+     * @param tellUser show a message when there is no saved reading
+     */
+    private void loadSavedReading(boolean tellUser) {
+        try {
+            currentReading = new BillDao().latest(Session.email());
+        } catch (SQLException e) {
+            Dialogs.databaseError(this, "load your bill", e);
+            return;
+        }
+        if (currentReading == null) {
+            units2.setText("");
+            bill.setText("");
+            if (tellUser) {
+                Dialogs.info(this, "You have not saved a bill yet. Calculate it on the home screen first.");
+            }
+            return;
+        }
+        units2.setText(BillCalculator.formatUnits(currentReading.units()));
+        bill.setText(BillCalculator.formatMoney(BillCalculator.costFor(currentReading.units())));
     }
 
     /**
@@ -291,32 +319,7 @@ public class CostOptimizer extends javax.swing.JFrame {
     }//GEN-LAST:event_contact2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        String e = user.getText().toString();
-        if (e.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Enter the email");
-        } else {
-            try {
-                Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/WattWise", "root", "riya");
-                Statement stmt = con.createStatement();
-                ResultSet rs = stmt.executeQuery("Select email,units from cost where email='" + e + "'");
-                if (rs.next()) {
-                    String uString = rs.getString("units");
-
-                    // Convert the String to an integer
-                    int u = Integer.parseInt(uString);
-                    units2.setText("" + u);
-
-                    Double totalcost = u * 6.50;
-                    bill.setText("" + totalcost);
-
-                } else {
-                    JOptionPane.showMessageDialog(this, "Such id entry doesn't exists.");
-                }
-            } catch (SQLException error) {
-                System.out.println(error.getMessage());
-            }
-        }
-// TODO add your handling code here:
+        loadSavedReading(true);
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void userActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_userActionPerformed
@@ -324,39 +327,44 @@ public class CostOptimizer extends javax.swing.JFrame {
     }//GEN-LAST:event_userActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        String e = user.getText().toString();
-        String p = units2.getText().toString();
-        String d = desired.getText().toString();
-
-        if (e.isEmpty() || p.isEmpty() || d.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Enter all the field correctly correctly");
-        } else {
-            try {
-                Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/WattWise", "root", "riya");
-                Statement stmt = con.createStatement();
-                String query = "SELECT name, MAX(consumption) AS max_consumption "
-                        + "FROM powerconsumed "
-                        + "WHERE email ='" + e + "' "
-                        + "GROUP BY name ORDER BY max_consumption DESC LIMIT 1";
-
-                ResultSet rs = stmt.executeQuery(query);
-
-                if (rs.next()) {
-                    String Name = String.valueOf(rs.getString("name"));
-                    Double des = Double.parseDouble(d);
-                    Double un = Double.parseDouble(p);
-                    Double cost = un * 6.50;
-                    Double unitsToBeSaved = (cost - des) / 6.50;
-
-                    lbl.setText("The " + Name + " appliance you have added consumes the most electricity. To optimize costs, consider reducing its usage by " + unitsToBeSaved + " units.");
-
-                    JOptionPane.showMessageDialog(this, "Information Stored");
-                } else {
-                    JOptionPane.showMessageDialog(this, "Email not found in signup db");
-                }
-            } catch (SQLException error) {
-                System.out.println(error.getMessage());
+        String d = desired.getText().trim();
+        if (currentReading == null) {
+            Dialogs.warn(this, "Please calculate and save your bill on the home screen first.");
+            return;
+        }
+        String error = Validation.amount(d);
+        if (error != null) {
+            Dialogs.warn(this, error);
+            desired.requestFocusInWindow();
+            return;
+        }
+        double target = Validation.parseNumber(d);
+        double currentBill = BillCalculator.costFor(currentReading.units());
+        if (target >= currentBill) {
+            lbl.setText("Good news: your bill of " + BillCalculator.formatMoney(currentBill)
+                    + " is already within your target of " + BillCalculator.formatMoney(target)
+                    + ". Keep your usage where it is.");
+            return;
+        }
+        double unitsToSave = BillCalculator.unitsToSave(currentReading.units(), target);
+        try {
+            ApplianceDao.Appliance top = new ApplianceDao().topConsumer(Session.email());
+            StringBuilder advice = new StringBuilder();
+            advice.append("To bring your bill from ").append(BillCalculator.formatMoney(currentBill))
+                    .append(" down to ").append(BillCalculator.formatMoney(target))
+                    .append(", you need to use ").append(BillCalculator.formatUnits(unitsToSave))
+                    .append(" fewer units.");
+            if (top == null) {
+                advice.append("\n\nAdd your appliances to see which one to cut back on first.");
+            } else {
+                advice.append("\n\nYour ").append(top.name()).append(" runs the longest, about ")
+                        .append(BillCalculator.formatUnits(top.hours()))
+                        .append(" hours a day, so cutting back on it will help the most.");
             }
+            lbl.setText(advice.toString());
+            lbl.setCaretPosition(0);
+        } catch (SQLException error1) {
+            Dialogs.databaseError(this, "look up your appliances", error1);
         }
     }//GEN-LAST:event_jButton5ActionPerformed
 
