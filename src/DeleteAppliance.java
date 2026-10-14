@@ -1,11 +1,6 @@
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import javax.swing.JOptionPane;
-
+import java.util.ArrayList;
+import java.util.List;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
@@ -21,6 +16,11 @@ public class DeleteAppliance extends javax.swing.JFrame {
      */
     public DeleteAppliance() {
         initComponents();
+        email3.setEditable(false);
+        getRootPane().setDefaultButton(jButton6);
+        if (Navigation.requireLogin(this)) {
+            email3.setText(Session.email());
+        }
     }
 
     /**
@@ -212,28 +212,33 @@ public class DeleteAppliance extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        String n = name2.getText().toString();
-        String e = email3.getText().toString();
-
-        if (n.isEmpty() || e.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Enter all the field correctly correctly");
-        } else {
-            try {
-                Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/WattWise", "root", "riya");
-                Statement stmt = con.createStatement();
-                ResultSet rs = stmt.executeQuery("Select email from signup where email='" + e + "';");
-
-                int i = stmt.executeUpdate("DELETE FROM powerconsumed WHERE email ='" + e + "'and name='" + n + "'");
-                if (i > 0) {
-                    JOptionPane.showMessageDialog(this, "Appliance Deleted");
-                    name2.setText("");
-                    email3.setText("");
-                }
-            } catch (SQLException error) {
-                System.out.println(error.getMessage());
-            }
+        String n = name2.getText().trim();
+        String error = Validation.applianceName(n);
+        if (error != null) {
+            Dialogs.warn(this, error);
+            return;
         }
-        // TODO add your handling code here:
+        if (!Dialogs.confirm(this, "Remove " + n + " from your appliances?")) {
+            return;
+        }
+        try {
+            ApplianceDao appliances = new ApplianceDao();
+            int removed = appliances.delete(Session.email(), n);
+            if (removed > 0) {
+                Dialogs.info(this, n + " was removed.");
+                name2.setText("");
+                return;
+            }
+            List<String> names = new ArrayList<>();
+            for (ApplianceDao.Appliance a : appliances.list(Session.email())) {
+                names.add(a.name());
+            }
+            Dialogs.warn(this, names.isEmpty()
+                    ? "You have not added any appliances yet."
+                    : "No appliance named " + n + " was found. Your appliances are: " + String.join(", ", names) + ".");
+        } catch (SQLException error1) {
+            Dialogs.databaseError(this, "remove the appliance", error1);
+        }
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void aboutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_aboutActionPerformed
