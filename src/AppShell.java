@@ -73,7 +73,8 @@ public class AppShell extends JFrame {
     /** Opens the main window for the logged-in user and closes the window it came from. */
     public static AppShell open(Window from) {
         AppShell shell = new AppShell(List.of(
-                new MeterPage()));
+                new MeterPage(),
+                new AppliancesPage()));
         shell.setVisible(true);
         if (from != null) {
             from.dispose();
