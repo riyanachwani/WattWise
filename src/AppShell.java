@@ -76,7 +76,8 @@ public class AppShell extends JFrame {
                 new MeterPage(),
                 new AppliancesPage(),
                 new SavingsPage(),
-                new AboutPage()));
+                new AboutPage(),
+                new ContactPage()));
         shell.setVisible(true);
         if (from != null) {
             from.dispose();
