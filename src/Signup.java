@@ -1,13 +1,7 @@
-
 import java.sql.SQLException;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 /**
- *
- * @author riyan
+ * Sign-up screen: creates a new WattWise account.
  */
 public class Signup extends javax.swing.JFrame {
 

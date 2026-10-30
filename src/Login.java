@@ -1,6 +1,8 @@
-
 import java.sql.SQLException;
 
+/**
+ * Login screen: checks the email and password and starts a session.
+ */
 public class Login extends javax.swing.JFrame {
 
     /**

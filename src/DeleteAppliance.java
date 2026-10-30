@@ -1,13 +1,9 @@
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+
 /**
- *
- * @author riyan
+ * Removes an appliance from the user's list.
  */
 public class DeleteAppliance extends javax.swing.JFrame {
 

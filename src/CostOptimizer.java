@@ -1,11 +1,7 @@
 import java.sql.SQLException;
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+
 /**
- *
- * @author riyan
+ * Compares the saved bill with a target bill and suggests where to save.
  */
 public class CostOptimizer extends javax.swing.JFrame {
 
@@ -314,7 +310,6 @@ public class CostOptimizer extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void userActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_userActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_userActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
@@ -360,7 +355,6 @@ public class CostOptimizer extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void lblMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblMouseClicked
-        // TODO add your handling code here:
     }//GEN-LAST:event_lblMouseClicked
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
