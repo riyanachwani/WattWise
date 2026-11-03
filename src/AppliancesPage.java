@@ -9,7 +9,13 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.io.File;
+import java.io.IOException;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,6 +24,7 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -116,7 +123,13 @@ public class AppliancesPage extends Page {
     private JComponent buildTable() {
         JPanel sheet = Ui.sheet("load");
         sheet.setLayout(new BorderLayout());
-        sheet.add(Ui.sheetHeader("Load list  ·  biggest first", totals), BorderLayout.NORTH);
+        JPanel right = Ui.row();
+        right.add(totals);
+        right.add(Ui.gap(16));
+        Ui.Button export = new Ui.Button("Export report", Ui.Button.Kind.QUIET);
+        export.addActionListener(e -> exportReport());
+        right.add(export);
+        sheet.add(Ui.sheetHeader("Load list  ·  biggest first", right), BorderLayout.NORTH);
 
         JPanel body = Ui.clear();
         body.setLayout(new BorderLayout());
@@ -267,6 +280,32 @@ public class AppliancesPage extends Page {
             }
         } catch (SQLException e) {
             Dialogs.databaseError(this, "remove the appliance", e);
+        }
+    }
+
+    void exportReport() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Save WattWise report");
+        chooser.setSelectedFile(new File(ReportExporter.suggestedFileName(LocalDate.now())));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File file = chooser.getSelectedFile();
+        if (!file.getName().toLowerCase(Locale.ROOT).endsWith(".csv")) {
+            file = new File(file.getParentFile(), file.getName() + ".csv");
+        }
+        if (file.exists() && !Dialogs.confirm(this, file.getName() + " already exists. Replace it?")) {
+            return;
+        }
+        try (Writer out = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
+            BillDao.Reading reading = new BillDao().latest(Session.email());
+            ReportExporter.write(out, Session.name(), Session.email(), reading,
+                    new ApplianceDao().list(Session.email()), LocalDate.now());
+            Dialogs.info(this, "Saved the report to " + file.getName() + ".");
+        } catch (SQLException e) {
+            Dialogs.databaseError(this, "build the report", e);
+        } catch (IOException e) {
+            Dialogs.warn(this, "Could not save the report: " + e.getMessage());
         }
     }
 
