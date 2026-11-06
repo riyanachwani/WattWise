@@ -44,6 +44,7 @@ public class AppShell extends JFrame {
     public AppShell(List<Page> pageList) {
         super("WattWise");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setIconImages(Ui.windowIcons());
         setMinimumSize(new Dimension(1120, 740));
         setSize(1240, 800);
         setLocationRelativeTo(null);

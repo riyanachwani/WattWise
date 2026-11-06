@@ -13,7 +13,6 @@ fetch() {
 }
 
 fetch com/mysql/mysql-connector-j/8.0.33 mysql-connector-j-8.0.33.jar
-fetch org/netbeans/external/AbsoluteLayout/RELEASE210 AbsoluteLayout-RELEASE210.jar
 fetch junit/junit/4.13.2 junit-4.13.2.jar
 fetch org/hamcrest/hamcrest-core/1.3 hamcrest-core-1.3.jar
 fetch com/h2database/h2/2.2.224 h2-2.2.224.jar

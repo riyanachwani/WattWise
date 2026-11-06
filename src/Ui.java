@@ -272,6 +272,22 @@ public final class Ui {
         return mark;
     }
 
+    /** The bolt mark at the sizes the system uses for window and taskbar icons. */
+    public static java.util.List<java.awt.Image> windowIcons() {
+        java.util.List<java.awt.Image> icons = new java.util.ArrayList<>();
+        for (int size : new int[]{16, 32, 48, 64, 128}) {
+            java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = smooth(img.getGraphics());
+            g2.setColor(SIGNAL);
+            g2.fillRect(0, 0, size, size);
+            g2.setColor(GRAPHITE);
+            g2.fill(bolt(size * 0.22, size * 0.12, size * 0.56, size * 0.76));
+            g2.dispose();
+            icons.add(img);
+        }
+        return icons;
+    }
+
     /** A sharp rectangular button. Primary is signal yellow, the other kind is outlined. */
     public static final class Button extends JButton {
 

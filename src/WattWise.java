@@ -4,7 +4,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 /**
- * Starts the WattWise desktop app on the login screen.
+ * Starts the WattWise desktop app on the log-in window.
  */
 public final class WattWise {
 
@@ -28,6 +28,6 @@ public final class WattWise {
             // The screens explain database problems when they happen.
             Logger.getLogger(WattWise.class.getName()).log(Level.WARNING, "Could not update the database", ex);
         }
-        SwingUtilities.invokeLater(() -> Navigation.go(null, new Login()));
+        SwingUtilities.invokeLater(() -> AuthWindow.open(null));
     }
 }

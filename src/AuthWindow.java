@@ -52,6 +52,7 @@ public class AuthWindow extends JFrame {
     public AuthWindow() {
         super("WattWise");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setIconImages(Ui.windowIcons());
         setSize(1120, 700);
         setMinimumSize(new Dimension(1000, 660));
         setLocationRelativeTo(null);
