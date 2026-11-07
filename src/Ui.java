@@ -62,6 +62,24 @@ public final class Ui {
     private Ui() {
     }
 
+    /**
+     * Tunes Nimbus, used for message boxes and the file chooser, to the
+     * WattWise colours and fonts. Call before setting the look and feel.
+     */
+    public static void tuneSystemDialogs() {
+        javax.swing.UIManager.put("control", CONCRETE);
+        javax.swing.UIManager.put("nimbusBase", GRAPHITE);
+        javax.swing.UIManager.put("nimbusBlueGrey", new Color(0xA7A398));
+        javax.swing.UIManager.put("nimbusFocus", SIGNAL_DEEP);
+        javax.swing.UIManager.put("nimbusSelectionBackground", SIGNAL);
+        javax.swing.UIManager.put("nimbusSelectedText", GRAPHITE);
+        javax.swing.UIManager.put("nimbusLightBackground", PAPER);
+        javax.swing.UIManager.put("text", INK);
+        javax.swing.UIManager.put("defaultFont", Fonts.body(14f));
+        javax.swing.UIManager.put("OptionPane.messageFont", Fonts.body(15f));
+        javax.swing.UIManager.put("OptionPane.buttonFont", Fonts.condensedBold(15f));
+    }
+
     /** Turns on anti-aliasing for shapes and text. */
     public static Graphics2D smooth(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

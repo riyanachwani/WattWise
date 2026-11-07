@@ -12,6 +12,7 @@ public final class WattWise {
     }
 
     public static void main(String[] args) {
+        Ui.tuneSystemDialogs();
         try {
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
