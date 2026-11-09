@@ -182,7 +182,7 @@ public class MeterPage extends Page {
         }
         estimate = BillCalculator.round(estimate);
         appliancesTile.set(String.valueOf(appliances.size()),
-                appliances.isEmpty() ? "Add them on the Appliances page" : "on your list");
+                appliances.isEmpty() ? "Add some on Appliances" : "on your list");
         estimateTile.set(BillCalculator.formatUnits(estimate) + " kWh",
                 "about Rs " + BillCalculator.formatMoney(BillCalculator.costFor(estimate)) + " a month");
         if (appliances.isEmpty()) {
