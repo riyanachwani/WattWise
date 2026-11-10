@@ -31,12 +31,12 @@ public class MeterPage extends Page {
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH);
 
     final JTextField reading = Ui.darkField();
-    private final SegmentDisplay display = new SegmentDisplay(7, 62);
+    final SegmentDisplay display = new SegmentDisplay(7, 62);
     private final BillStub stub = new BillStub();
     private final StatTile appliancesTile = new StatTile("Appliances listed");
     private final StatTile estimateTile = new StatTile("Appliance estimate");
     private final StatTile biggestTile = new StatTile("Biggest load");
-    private final StatTile gapTile = new StatTile("Unaccounted");
+    final StatTile gapTile = new StatTile("Unaccounted");
     private final HistoryChart chart = new HistoryChart();
     private final JLabel chartNote = Ui.label("", Fonts.body(14f), Ui.MUTED);
 
@@ -233,7 +233,7 @@ public class MeterPage extends Page {
     static final class StatTile extends JComponent {
 
         private final String caption;
-        private String value = "-";
+        String value = "-";
         private String note = "";
         boolean alert;
 

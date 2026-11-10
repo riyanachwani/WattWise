@@ -13,26 +13,47 @@ public final class Dialogs {
     private static final Logger LOG = Logger.getLogger(Dialogs.class.getName());
     private static final String TITLE = "WattWise";
 
+    /** Where messages go. The screens use message boxes; tests swap in a recorder. */
+    interface Sink {
+        void show(Component parent, String message, int type);
+
+        boolean confirm(Component parent, String message);
+    }
+
+    static final Sink MESSAGE_BOXES = new Sink() {
+        @Override
+        public void show(Component parent, String message, int type) {
+            JOptionPane.showMessageDialog(parent, message, TITLE, type);
+        }
+
+        @Override
+        public boolean confirm(Component parent, String message) {
+            return JOptionPane.showConfirmDialog(parent, message, TITLE,
+                    JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
+        }
+    };
+
+    static Sink sink = MESSAGE_BOXES;
+
     private Dialogs() {
     }
 
     public static void info(Component parent, String message) {
-        JOptionPane.showMessageDialog(parent, message, TITLE, JOptionPane.INFORMATION_MESSAGE);
+        sink.show(parent, message, JOptionPane.INFORMATION_MESSAGE);
     }
 
     public static void warn(Component parent, String message) {
-        JOptionPane.showMessageDialog(parent, message, TITLE, JOptionPane.WARNING_MESSAGE);
+        sink.show(parent, message, JOptionPane.WARNING_MESSAGE);
     }
 
     public static boolean confirm(Component parent, String message) {
-        return JOptionPane.showConfirmDialog(parent, message, TITLE,
-                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
+        return sink.confirm(parent, message);
     }
 
     /** Logs a database error and tells the user in plain words. */
     public static void databaseError(Component parent, String action, SQLException e) {
         LOG.log(Level.WARNING, "Database error while trying to " + action, e);
-        JOptionPane.showMessageDialog(parent, databaseMessage(action, e), TITLE, JOptionPane.ERROR_MESSAGE);
+        sink.show(parent, databaseMessage(action, e), JOptionPane.ERROR_MESSAGE);
     }
 
     static String databaseMessage(String action, SQLException e) {

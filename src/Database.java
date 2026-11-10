@@ -43,6 +43,15 @@ public final class Database {
                 p.getProperty("db.password"));
     }
 
+    /** Points the app at another database, for example an in-memory one in tests. */
+    static synchronized void use(String url, String user, String password) {
+        Properties p = new Properties();
+        p.setProperty("db.url", url);
+        p.setProperty("db.user", user);
+        p.setProperty("db.password", password);
+        settings = p;
+    }
+
     static synchronized Properties settings() {
         if (settings == null) {
             settings = load(System.getenv(), Paths.get(PROPERTIES_FILE));
