@@ -101,11 +101,8 @@ public class AboutPage extends Page {
         JPanel sheet = Ui.sheet("team");
         sheet.setLayout(new BorderLayout());
         sheet.add(Ui.sheetHeader("Built by", null), BorderLayout.NORTH);
-        JPanel people = new JPanel(new GridLayout(1, 2, 16, 0));
-        people.setOpaque(false);
-        people.add(person("/illustrations/avatarfemale.png", "Riya Nachwani", "Founder"));
-        people.add(person("/illustrations/avatarmale.png", "Premveer Yadav", "Founder"));
-        sheet.add(people, BorderLayout.CENTER);
+        sheet.add(person("/illustrations/avatarfemale.png", "Riya Nachwani", "Founder",
+                "github.com/riyanachwani"), BorderLayout.CENTER);
         return sheet;
     }
 
@@ -132,12 +129,17 @@ public class AboutPage extends Page {
         return sheet;
     }
 
-    private JComponent person(String image, String name, String role) {
-        JPanel box = Ui.column();
-        box.add(Ui.left(new Avatar(image)));
-        box.add(Ui.gap(14));
-        box.add(Ui.left(Ui.label(name, Fonts.condensedBold(22f), Ui.INK)));
-        box.add(Ui.left(Ui.caption(role, Ui.MUTED)));
+    private JComponent person(String image, String name, String role, String profile) {
+        JPanel box = Ui.row();
+        box.add(new Avatar(image));
+        box.add(Ui.gap(22));
+        JPanel words = Ui.column();
+        words.add(Ui.left(Ui.label(name, Fonts.condensedBold(26f), Ui.INK)));
+        words.add(Ui.gap(4));
+        words.add(Ui.left(Ui.caption(role, Ui.MUTED)));
+        words.add(Ui.gap(10));
+        words.add(Ui.left(Ui.label(profile, Fonts.body(15f), Ui.INK)));
+        box.add(words);
         return box;
     }
 
