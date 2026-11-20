@@ -21,17 +21,15 @@ public class ContactPage extends Page {
         JPanel intro = Ui.sheet("intro");
         intro.setLayout(new BorderLayout());
         intro.add(Ui.paragraph("Questions about your bill, an idea for the app, or something "
-                + "that doesn't look right? Write to us or call, and one of the founders will get back to you.",
+                + "that doesn't look right? Write or call, and Riya will get back to you.",
                 Fonts.body(16f), Ui.INK), BorderLayout.CENTER);
         add(intro, BorderLayout.NORTH);
 
         JPanel cols = new JPanel(new GridLayout(1, 2, 16, 0));
         cols.setOpaque(false);
         cols.add(card("Email us", new String[][]{
-            {"Premveer Yadav", "premveer770@gmail.com"},
             {"Riya Nachwani", "riyanachwani22@gmail.com"}}));
         cols.add(card("Call us", new String[][]{
-            {"Premveer Yadav", "9340135658"},
             {"Riya Nachwani", "9977712461"}}));
         JPanel holder = Ui.clear();
         holder.setLayout(new BorderLayout(0, 16));
