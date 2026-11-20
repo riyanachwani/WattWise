@@ -102,7 +102,6 @@ sh scripts/run-tests.sh
 
 This compiles the app and runs 85 tests covering validation, password hashing, bill maths, the savings planner, the appliance catalogue, the CSV report, the database upgrade, the data access classes and the meter, appliance and savings pages.
 
-## Authors
+## Author
 
-- **Riya Nachwani** - [github.com/riyanachwani](https://github.com/riyanachwani)
-- Premveer Yadav
+**Riya Nachwani** - [github.com/riyanachwani](https://github.com/riyanachwani)
