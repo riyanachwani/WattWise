@@ -1,18 +1,13 @@
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
-import java.awt.Image;
-import java.awt.geom.Ellipse2D;
-import java.net.URL;
 import javax.swing.BorderFactory;
-import javax.swing.ImageIcon;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 
 /**
- * What WattWise is for, how it works out the numbers, and who made it.
+ * What WattWise is for, and how it works out the numbers.
  */
 public class AboutPage extends Page {
 
@@ -47,11 +42,7 @@ public class AboutPage extends Page {
         JPanel lower = new JPanel(new GridLayout(1, 2, 16, 0));
         lower.setOpaque(false);
         lower.add(howItWorks());
-        JPanel right = Ui.clear();
-        right.setLayout(new BorderLayout(0, 16));
-        right.add(founders(), BorderLayout.NORTH);
-        right.add(quickWins(), BorderLayout.CENTER);
-        lower.add(right);
+        lower.add(quickWins());
         JPanel lowerHolder = Ui.clear();
         lowerHolder.setLayout(new BorderLayout());
         lowerHolder.add(lower, BorderLayout.NORTH);
@@ -70,7 +61,7 @@ public class AboutPage extends Page {
 
     @Override
     public String subtitle() {
-        return "What the app does, how it works out the numbers, and who built it.";
+        return "What the app does, and how it works out the numbers.";
     }
 
     private JComponent howItWorks() {
@@ -97,15 +88,6 @@ public class AboutPage extends Page {
         return sheet;
     }
 
-    private JComponent founders() {
-        JPanel sheet = Ui.sheet("team");
-        sheet.setLayout(new BorderLayout());
-        sheet.add(Ui.sheetHeader("Built by", null), BorderLayout.NORTH);
-        sheet.add(person("/illustrations/avatarfemale.png", "Riya Nachwani", "Founder",
-                "github.com/riyanachwani"), BorderLayout.CENTER);
-        return sheet;
-    }
-
     private JComponent quickWins() {
         JPanel sheet = Ui.sheet("tips");
         sheet.setLayout(new BorderLayout());
@@ -127,48 +109,5 @@ public class AboutPage extends Page {
         }
         sheet.add(list, BorderLayout.CENTER);
         return sheet;
-    }
-
-    private JComponent person(String image, String name, String role, String profile) {
-        JPanel box = Ui.row();
-        box.add(new Avatar(image));
-        box.add(Ui.gap(22));
-        JPanel words = Ui.column();
-        words.add(Ui.left(Ui.label(name, Fonts.condensedBold(26f), Ui.INK)));
-        words.add(Ui.gap(4));
-        words.add(Ui.left(Ui.caption(role, Ui.MUTED)));
-        words.add(Ui.gap(10));
-        words.add(Ui.left(Ui.label(profile, Fonts.body(15f), Ui.INK)));
-        box.add(words);
-        return box;
-    }
-
-    /** A round portrait with a yellow ring. */
-    static final class Avatar extends JComponent {
-
-        private final Image image;
-
-        Avatar(String resource) {
-            URL url = AboutPage.class.getResource(resource);
-            image = url == null ? null : new ImageIcon(url).getImage();
-            setPreferredSize(new Dimension(108, 108));
-            setMaximumSize(new Dimension(108, 108));
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = Ui.smooth(g);
-            g2.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-            int s = 108;
-            g2.setColor(Ui.SIGNAL);
-            g2.fillOval(0, 0, s, s);
-            g2.setColor(Ui.CONCRETE);
-            g2.fillOval(5, 5, s - 10, s - 10);
-            if (image != null) {
-                g2.setClip(new Ellipse2D.Double(5, 5, s - 10, s - 10));
-                g2.drawImage(image, 5, 5, s - 10, s - 10, null);
-            }
-            g2.dispose();
-        }
     }
 }

@@ -14,7 +14,7 @@ A Java Swing desktop app, backed by MySQL, that works like a home energy desk: r
 - **Accounts**: sign up and log in from one window, with a show/hide switch on passwords and an option to remember your email on this computer. Passwords are stored as salted PBKDF2 hashes, and older plain-text passwords are upgraded on the next login.
 - **Older databases upgrade themselves**: on start, WattWise adds the wattage column and the monthly history table if they are missing. Old appliance entries without a wattage get a typical value from their name.
 - **Clear errors**: wrong input and database problems show a plain message instead of crashing or failing silently.
-- **About and contact**: how the numbers are worked out, quick wins for saving power, the founders, and copy buttons for each email and phone number.
+- **About and contact**: how the numbers are worked out, quick wins for saving power, and copy buttons for each email and phone number.
 
 ## Design: High Voltage
 
@@ -65,8 +65,7 @@ src/
 ├── BillCalculator.java, SavingsPlanner.java, ApplianceCatalog.java,
 │   ReportExporter.java, Validation.java, PasswordHasher.java
 ├── Database.java, Session.java, Settings.java, Dialogs.java
-├── fonts/                     # Barlow typefaces and their licence
-└── illustrations/             # Founder avatars
+└── fonts/                     # Barlow typefaces and their licence
 test/                          # Unit, data access and page tests
 database/schema.sql            # Creates the database and tables
 scripts/                       # fetch-libs.sh and run-tests.sh
