@@ -10,6 +10,8 @@ public class Login extends javax.swing.JFrame {
      */
     public Login() {
         initComponents();
+        Theme.apply(this, "Log in");
+        Theme.secondary(jButton3);
         getRootPane().setDefaultButton(jButton2);
     }
 

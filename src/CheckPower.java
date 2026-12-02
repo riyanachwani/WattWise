@@ -10,6 +10,8 @@ public class CheckPower extends javax.swing.JFrame {
      */
     public CheckPower() {
         initComponents();
+        Theme.apply(this, "Bill calculator");
+        Theme.secondary(jButton4);
         cost.setEditable(false);
         email1.setEditable(false);
         getRootPane().setDefaultButton(jButton3);

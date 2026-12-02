@@ -8,6 +8,7 @@ public class Contact extends javax.swing.JFrame {
      */
     public Contact() {
         initComponents();
+        Theme.apply(this, "Contact");
     }
 
     /**

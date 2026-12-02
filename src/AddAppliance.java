@@ -10,6 +10,9 @@ public class AddAppliance extends javax.swing.JFrame {
      */
     public AddAppliance() {
         initComponents();
+        Theme.apply(this, "Add appliance");
+        Theme.secondary(jButton3);
+        Theme.secondary(jButton4);
         email1.setEditable(false);
         getRootPane().setDefaultButton(jButton2);
         if (Navigation.requireLogin(this)) {

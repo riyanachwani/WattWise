@@ -8,6 +8,7 @@ public class About extends javax.swing.JFrame {
      */
     public About() {
         initComponents();
+        Theme.apply(this, "About");
     }
 
     /**

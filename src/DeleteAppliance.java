@@ -12,6 +12,8 @@ public class DeleteAppliance extends javax.swing.JFrame {
      */
     public DeleteAppliance() {
         initComponents();
+        Theme.apply(this, "Delete appliance");
+        Theme.danger(jButton6);
         email3.setEditable(false);
         getRootPane().setDefaultButton(jButton6);
         if (Navigation.requireLogin(this)) {

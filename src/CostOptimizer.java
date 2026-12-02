@@ -13,6 +13,8 @@ public class CostOptimizer extends javax.swing.JFrame {
 
     public CostOptimizer() {
         initComponents();
+        Theme.apply(this, "Cost optimizer");
+        Theme.secondary(jButton3);
         user.setEditable(false);
         units2.setEditable(false);
         bill.setEditable(false);

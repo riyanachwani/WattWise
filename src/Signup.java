@@ -10,6 +10,8 @@ public class Signup extends javax.swing.JFrame {
      */
     public Signup() {
         initComponents();
+        Theme.apply(this, "Sign up");
+        Theme.secondary(jButton2);
         getRootPane().setDefaultButton(jButton1);
     }
 
