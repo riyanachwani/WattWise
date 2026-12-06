@@ -22,6 +22,12 @@ public final class WattWise {
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
             Logger.getLogger(WattWise.class.getName()).log(Level.WARNING, "Could not set the look and feel", ex);
         }
+        try {
+            SchemaMigrator.migrate(Database::getConnection);
+        } catch (java.sql.SQLException ex) {
+            // The screens explain database problems when they happen.
+            Logger.getLogger(WattWise.class.getName()).log(Level.WARNING, "Could not update the database", ex);
+        }
         SwingUtilities.invokeLater(() -> Navigation.go(null, new Login()));
     }
 }

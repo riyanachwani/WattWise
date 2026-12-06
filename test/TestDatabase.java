@@ -24,6 +24,8 @@ final class TestDatabase {
             st.execute("CREATE TABLE cost (email VARCHAR(150) NOT NULL, units DOUBLE NOT NULL, "
                     + "total_cost DOUBLE NOT NULL)");
         }
-        return () -> DriverManager.getConnection(url);
+        Database.ConnectionProvider provider = () -> DriverManager.getConnection(url);
+        SchemaMigrator.migrate(provider);
+        return provider;
     }
 }
